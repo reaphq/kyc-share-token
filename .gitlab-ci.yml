@@ -1,0 +1,13 @@
+# kyc-share-token: python lint + test on 3.10 (GitHub tests 3.8-3.11; the image has 3.10-3.13).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "push"
+stages: [test]
+
+include:
+  - component: $CI_SERVER_FQDN/reaphq/ci-templates/python-ci@1.0.0
+    inputs:
+      python_version: "3.10"
+      install_command: python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt flake8 black
+      lint_commands: ["flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics", "black --check --line-length=120 *.py || true"]
+      test_commands: ["python test_sumsub_share_token_generator.py"]
